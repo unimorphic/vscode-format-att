@@ -1,0 +1,37 @@
+{
+  "name": "vscode-format-att",
+  "displayName": "vscode-format-att",
+  "description": "TODO",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.109.0"
+  },
+  "categories": [
+    "Formatters"
+  ],
+  "keywords": [
+    "format",
+    "formatter",
+    "vscode"
+  ],
+  "activationEvents": [
+    "onLanguage"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {},
+  "scripts": {
+    "compile": "tsc -p ./",
+    "format": "prettier --write .",
+    "lint": "eslint src",
+    "vscode:prepublish": "npm run compile",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "25.x",
+    "@types/vscode": "1.109.0",
+    "eslint": "10.0.3",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.56.1"
+  }
+}
