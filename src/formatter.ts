@@ -3,7 +3,9 @@ import {
   ConfigurationTarget,
   extensions,
   languages,
+  Position,
   ProgressLocation,
+  Range,
   TextDocument,
   TextEdit,
   window,
@@ -71,7 +73,11 @@ async function validateFormatters(formatters: string[]) {
   return true;
 }
 
-async function runFormatters(formatters: string[], document: TextDocument) {
+async function runFormatters(
+  formatters: string[],
+  document: TextDocument,
+  mode: "document" | "selection",
+) {
   const editorConfig = workspace.getConfiguration(
     settingNames.defaultFormatter.section,
     document,
@@ -92,7 +98,11 @@ async function runFormatters(formatters: string[], document: TextDocument) {
         configTarget,
       );
 
-      await commands.executeCommand("editor.action.format");
+      await commands.executeCommand(
+        mode === "document"
+          ? "editor.action.formatDocument"
+          : "editor.action.formatSelection",
+      );
     }
   } finally {
     await editorConfig.update(
@@ -107,6 +117,7 @@ export function registerFormatter() {
   return languages.registerDocumentRangeFormattingEditProvider("*", {
     async provideDocumentRangeFormattingEdits(
       document: TextDocument,
+      range: Range,
     ): Promise<TextEdit[]> {
       const extensionConfig = workspace.getConfiguration(
         settingNames.formatters.section,
@@ -121,9 +132,21 @@ export function registerFormatter() {
         return [];
       }
 
+      const entireDocument = new Range(
+        new Position(0, 0),
+        document.lineAt(document.lineCount - 1).range.end,
+      );
+
       await window.withProgress(
         { location: ProgressLocation.Window, title: "Formatting" },
-        () => runFormatters(formatters, document),
+        () =>
+          runFormatters(
+            formatters,
+            document,
+            range.isEmpty || range.isEqual(entireDocument)
+              ? "document"
+              : "selection",
+          ),
       );
 
       return [];
