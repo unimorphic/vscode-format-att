@@ -4,6 +4,10 @@
   "description": "TODO",
   "publisher": "unimorphic",
   "version": "0.0.1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/unimorphic/vscode-format-att.git"
+  },
   "engines": {
     "vscode": "^1.109.0"
   },
@@ -27,9 +31,21 @@
         "vscode-format-att.formatters": {
           "default": [],
           "items": {
-            "type": "string"
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "languageId": {
+                "type": "string"
+              }
+            },
+            "type": [
+              "object",
+              "string"
+            ]
           },
-          "markdownDescription": "List of formatter ids. See `#editor.defaultFormatter#` for valid ids.",
+          "markdownDescription": "List of formatters to execute. See the `#editor.defaultFormatter#` setting for valid ids. Optionally each formatter can have a languageId.",
           "scope": "language-overridable",
           "type": "array"
         }
@@ -40,12 +56,14 @@
     "compile": "tsc -p ./",
     "format": "prettier --write .",
     "lint": "eslint src",
+    "package": "vsce package",
     "vscode:prepublish": "npm run compile",
     "watch": "tsc -watch -p ./"
   },
   "devDependencies": {
     "@types/node": "25.x",
     "@types/vscode": "1.109.0",
+    "@vscode/vsce": "3.7.1",
     "eslint": "10.0.3",
     "prettier": "3.8.1",
     "typescript": "5.9.3",

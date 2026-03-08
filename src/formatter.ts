@@ -4,6 +4,7 @@ import {
   ExtensionContext,
   extensions,
   languages,
+  OutputChannel,
   Position,
   ProgressLocation,
   Range,
@@ -13,6 +14,11 @@ import {
   workspace,
   WorkspaceConfiguration,
 } from "vscode";
+
+interface FormatterConfig {
+  id: string;
+  languageId?: string;
+}
 
 const settingNames = {
   defaultFormatter: { section: "editor", name: "defaultFormatter" },
@@ -46,7 +52,7 @@ function getConfigTarget(config: WorkspaceConfiguration, section: string) {
 }
 
 async function validateFormatters(
-  formatters: string[],
+  formatters: FormatterConfig[],
   context: ExtensionContext,
 ) {
   let errorMessage = "";
@@ -55,13 +61,18 @@ async function validateFormatters(
     errorMessage = "No formatters are configured";
   } else {
     for (const formatter of formatters) {
-      if (formatter === context.extension.id) {
-        errorMessage = `Formatter '${formatter}' is not valid as it is the current extension`;
+      if (!formatter.id) {
+        errorMessage = `Formatter '${JSON.stringify(formatter)}' is missing a id`;
         break;
       }
 
-      if (!extensions.getExtension(formatter)) {
-        errorMessage = `Formatter '${formatter}' was not found`;
+      if (formatter.id === context.extension.id) {
+        errorMessage = `Formatter '${formatter.id}' is not valid as it is the current extension`;
+        break;
+      }
+
+      if (!extensions.getExtension(formatter.id)) {
+        errorMessage = `Formatter '${formatter.id}' was not found`;
         break;
       }
     }
@@ -71,7 +82,7 @@ async function validateFormatters(
     const result = await window.showErrorMessage(errorMessage, "Open Settings");
     if (result) {
       await commands.executeCommand(
-        "workbench.action.openSettings",
+        "workbench.action.openSettingsJson",
         `${settingNames.formatters.section}.${settingNames.formatters.name}`,
       );
     }
@@ -83,9 +94,10 @@ async function validateFormatters(
 }
 
 async function runFormatters(
-  formatters: string[],
+  formatters: FormatterConfig[],
   document: TextDocument,
   mode: "document" | "selection",
+  logger: OutputChannel,
 ) {
   const editorConfig = workspace.getConfiguration(
     settingNames.defaultFormatter.section,
@@ -98,20 +110,29 @@ async function runFormatters(
     editorConfig,
     settingNames.defaultFormatter.name,
   );
+  const previousLanguageId = document.languageId;
 
   try {
     for (const formatter of formatters) {
+      logger.appendLine(`Starting ${formatter.id}`);
+
       await editorConfig.update(
         settingNames.defaultFormatter.name,
-        formatter,
+        formatter.id,
         configTarget,
       );
+
+      if (formatter.languageId) {
+        await languages.setTextDocumentLanguage(document, formatter.languageId);
+      }
 
       await commands.executeCommand(
         mode === "document"
           ? "editor.action.formatDocument"
           : "editor.action.formatSelection",
       );
+
+      logger.appendLine(`Finished ${formatter.id}`);
     }
   } finally {
     await editorConfig.update(
@@ -119,10 +140,17 @@ async function runFormatters(
       defaultFormatter,
       configTarget,
     );
+
+    if (previousLanguageId !== document.languageId) {
+      await languages.setTextDocumentLanguage(document, previousLanguageId);
+    }
   }
 }
 
-export function registerFormatter(context: ExtensionContext) {
+export function registerFormatter(
+  context: ExtensionContext,
+  logger: OutputChannel,
+) {
   return languages.registerDocumentRangeFormattingEditProvider("*", {
     async provideDocumentRangeFormattingEdits(
       document: TextDocument,
@@ -132,9 +160,19 @@ export function registerFormatter(context: ExtensionContext) {
         settingNames.formatters.section,
         document,
       );
-      const formatters = extensionConfig
-        .get<string[]>(settingNames.formatters.name, [])
-        .map((f) => f.toLowerCase());
+
+      const rawFormatters = extensionConfig.get<(FormatterConfig | string)[]>(
+        settingNames.formatters.name,
+        [],
+      );
+      const formatters = rawFormatters.map((f) =>
+        typeof f === "string"
+          ? { id: f.toLowerCase().trim() }
+          : {
+              id: f.id?.toLowerCase().trim(),
+              languageId: f.languageId?.toLowerCase().trim(),
+            },
+      );
 
       if (!(await validateFormatters(formatters, context))) {
         return [];
@@ -154,6 +192,7 @@ export function registerFormatter(context: ExtensionContext) {
             range.isEmpty || range.isEqual(entireDocument)
               ? "document"
               : "selection",
+            logger,
           ),
       );
 

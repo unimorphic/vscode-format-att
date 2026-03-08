@@ -1,6 +1,7 @@
 .vscode/**
 src/**
 .gitignore
+.prettierignore
 **/tsconfig.json
 **/eslint.config.mjs
 **/*.map
