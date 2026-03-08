@@ -2,6 +2,7 @@
   "name": "vscode-format-att",
   "displayName": "vscode-format-att",
   "description": "TODO",
+  "publisher": "unimorphic",
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.109.0"

@@ -1,6 +1,7 @@
 import {
   commands,
   ConfigurationTarget,
+  ExtensionContext,
   extensions,
   languages,
   Position,
@@ -44,13 +45,21 @@ function getConfigTarget(config: WorkspaceConfiguration, section: string) {
   return ConfigurationTarget.Global;
 }
 
-async function validateFormatters(formatters: string[]) {
+async function validateFormatters(
+  formatters: string[],
+  context: ExtensionContext,
+) {
   let errorMessage = "";
 
   if (formatters.length <= 0) {
     errorMessage = "No formatters are configured";
   } else {
     for (const formatter of formatters) {
+      if (formatter === context.extension.id) {
+        errorMessage = `Formatter '${formatter}' is not valid as it is the current extension`;
+        break;
+      }
+
       if (!extensions.getExtension(formatter)) {
         errorMessage = `Formatter '${formatter}' was not found`;
         break;
@@ -113,7 +122,7 @@ async function runFormatters(
   }
 }
 
-export function registerFormatter() {
+export function registerFormatter(context: ExtensionContext) {
   return languages.registerDocumentRangeFormattingEditProvider("*", {
     async provideDocumentRangeFormattingEdits(
       document: TextDocument,
@@ -123,12 +132,11 @@ export function registerFormatter() {
         settingNames.formatters.section,
         document,
       );
-      const formatters = extensionConfig.get<string[]>(
-        settingNames.formatters.name,
-        [],
-      );
+      const formatters = extensionConfig
+        .get<string[]>(settingNames.formatters.name, [])
+        .map((f) => f.toLowerCase());
 
-      if (!(await validateFormatters(formatters))) {
+      if (!(await validateFormatters(formatters, context))) {
         return [];
       }
 
