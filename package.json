@@ -18,7 +18,23 @@
     "onLanguage"
   ],
   "main": "./out/extension.js",
-  "contributes": {},
+  "contributes": {
+    "configuration": {
+      "title": "vscode-format-att",
+      "type": "object",
+      "properties": {
+        "vscode-format-att.formatters": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "markdownDescription": "List of formatter ids. See `#editor.defaultFormatter#` for valid ids.",
+          "scope": "language-overridable",
+          "type": "array"
+        }
+      }
+    }
+  },
   "scripts": {
     "compile": "tsc -p ./",
     "format": "prettier --write .",

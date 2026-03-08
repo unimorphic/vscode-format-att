@@ -1,48 +1,130 @@
 import {
   commands,
   ConfigurationTarget,
+  extensions,
   languages,
+  ProgressLocation,
   TextDocument,
   TextEdit,
   window,
   workspace,
+  WorkspaceConfiguration,
 } from "vscode";
 
-async function runFormatters() {
-  const config = workspace.getConfiguration(
-    "editor",
-    window.activeTextEditor?.document,
+const settingNames = {
+  defaultFormatter: { section: "editor", name: "defaultFormatter" },
+  formatters: { section: "vscode-format-att", name: "formatters" },
+};
+
+/**
+ * Gets the config location to override from the most specific config location that's currently set
+ */
+function getConfigTarget(config: WorkspaceConfiguration, section: string) {
+  const info = config.inspect<string | null>(section);
+
+  if (info?.workspaceFolderLanguageValue !== undefined) {
+    return ConfigurationTarget.WorkspaceFolder;
+  }
+  if (info?.workspaceLanguageValue !== undefined) {
+    return ConfigurationTarget.Workspace;
+  }
+  if (info?.globalLanguageValue !== undefined) {
+    return ConfigurationTarget.Global;
+  }
+
+  if (info?.workspaceFolderValue !== undefined) {
+    return ConfigurationTarget.WorkspaceFolder;
+  }
+  if (info?.workspaceValue !== undefined) {
+    return ConfigurationTarget.Workspace;
+  }
+
+  return ConfigurationTarget.Global;
+}
+
+async function validateFormatters(formatters: string[]) {
+  let errorMessage = "";
+
+  if (formatters.length <= 0) {
+    errorMessage = "No formatters are configured";
+  } else {
+    for (const formatter of formatters) {
+      if (!extensions.getExtension(formatter)) {
+        errorMessage = `Formatter '${formatter}' was not found`;
+        break;
+      }
+    }
+  }
+
+  if (errorMessage) {
+    const result = await window.showErrorMessage(errorMessage, "Open Settings");
+    if (result) {
+      await commands.executeCommand(
+        "workbench.action.openSettings",
+        `${settingNames.formatters.section}.${settingNames.formatters.name}`,
+      );
+    }
+
+    return false;
+  }
+
+  return true;
+}
+
+async function runFormatters(formatters: string[], document: TextDocument) {
+  const editorConfig = workspace.getConfiguration(
+    settingNames.defaultFormatter.section,
+    document,
   );
-  const defaultFormatter = config.get<string | null>("defaultFormatter");
+  const defaultFormatter = editorConfig.get<string | null>(
+    settingNames.defaultFormatter.name,
+  );
+  const configTarget = getConfigTarget(
+    editorConfig,
+    settingNames.defaultFormatter.name,
+  );
 
   try {
-    for (const formatter of [
-      "vscode.typescript-language-features",
-      "esbenp.prettier-vscode",
-    ]) {
-      await config.update(
-        "defaultFormatter",
+    for (const formatter of formatters) {
+      await editorConfig.update(
+        settingNames.defaultFormatter.name,
         formatter,
-        ConfigurationTarget.Global,
+        configTarget,
       );
 
-      await commands.executeCommand("editor.action.formatDocument");
+      await commands.executeCommand("editor.action.format");
     }
   } finally {
-    await config.update(
-      "defaultFormatter",
+    await editorConfig.update(
+      settingNames.defaultFormatter.name,
       defaultFormatter,
-      ConfigurationTarget.Global,
+      configTarget,
     );
   }
 }
 
 export function registerFormatter() {
-  languages.registerDocumentFormattingEditProvider("*", {
-    async provideDocumentFormattingEdits(
+  return languages.registerDocumentRangeFormattingEditProvider("*", {
+    async provideDocumentRangeFormattingEdits(
       document: TextDocument,
     ): Promise<TextEdit[]> {
-      await runFormatters();
+      const extensionConfig = workspace.getConfiguration(
+        settingNames.formatters.section,
+        document,
+      );
+      const formatters = extensionConfig.get<string[]>(
+        settingNames.formatters.name,
+        [],
+      );
+
+      if (!(await validateFormatters(formatters))) {
+        return [];
+      }
+
+      await window.withProgress(
+        { location: ProgressLocation.Window, title: "Formatting" },
+        () => runFormatters(formatters, document),
+      );
 
       return [];
     },

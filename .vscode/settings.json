@@ -3,8 +3,8 @@
   "files.exclude": {
     "out": false
   },
+  "js/ts.tsc.autoDetect": "off",
   "search.exclude": {
     "out": true
-  },
-  "typescript.tsc.autoDetect": "off"
+  }
 }
