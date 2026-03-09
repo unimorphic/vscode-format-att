@@ -8,15 +8,15 @@ VS Code extension which provides multiple formatting features
 
 ## Features
 
-### Document Formatter
+### Multi Formatter
 
-Document formatter which runs multiple formatters in sequence configured via the `vscode-format-att.formatters` setting.
+Formatter which runs multiple formatters in sequence configured via the `vscode-format-att.formatters` setting
 
-### Usage
+#### Usage
 
-1. Configure the `vscode-format-att.formatters` setting in the VS Code settings (see below)
-1. Right click in a document and select `Format Document With...` or `Format Selection With...`
-1. Either select the `Format ATT` formatter to run the formatter or `Configure Default Formatter...` and then `Format ATT` to set it as the default formatter
+- Configure the `vscode-format-att.formatters` setting in the VS Code settings (see below)
+- Right click in a document and select `Format Document With...` or `Format Selection With...`
+- Either select the `Format ATT` formatter to run the formatter or `Configure Default Formatter...` and then `Format ATT` to set it as the default formatter
 
 #### Formatters Setting
 
@@ -57,6 +57,42 @@ Multi Language
 ```
 
 \*note this is only required for multiple languages in a single file
+
+### Format Command
+
+Command which runs a formatter configured in the keyboard shortcuts
+
+#### Usage
+
+- Open the keyboard shortcuts json file using the `Open Keyboard Shortcuts (JSON)` command
+- Add a new keybinding using the `Define Keybinding` button in the bottom right
+- Change the `command` value to `vscode-format-att.format`
+- Add `args` in the form `"args": { "formatterId": string, "mode": "selection" | undefined }`
+  - Formatter ids can be found via the `editor.defaultFormatter` setting
+
+#### Keyboard Shortcuts Examples
+
+Prettier - Format Selection
+
+```json
+{
+  "key": "ctrl+m ctrl+m",
+  "command": "vscode-format-att.format",
+  "when": "editorTextFocus",
+  "args": { "formatterId": "esbenp.prettier-vscode", "mode": "selection" }
+}
+```
+
+Multi Formatter - Format Document
+
+```json
+{
+  "key": "ctrl+m ctrl+m",
+  "command": "vscode-format-att.format",
+  "when": "editorTextFocus",
+  "args": { "formatterId": "unimorphic.vscode-format-att" }
+}
+```
 
 ## Thanks
 
