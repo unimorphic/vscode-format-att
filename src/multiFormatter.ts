@@ -116,21 +116,30 @@ async function runFormatters(
     for (const formatter of formatters) {
       logger.appendLine(`Starting ${formatter.formatterId}`);
 
-      await editorConfig.update(
-        settingNames.defaultFormatter.name,
-        formatter.formatterId,
-        configTarget,
-      );
-
       if (formatter.languageId) {
         await languages.setTextDocumentLanguage(document, formatter.languageId);
       }
 
-      await commands.executeCommand(
+      // Don't update the config right before running ESLint since the ESLint extension
+      // updates it's cache whenever the config is modified
+      if (
+        formatter.formatterId === "dbaeumer.vscode-eslint" &&
         mode === "document"
-          ? "editor.action.formatDocument"
-          : "editor.action.formatSelection",
-      );
+      ) {
+        await commands.executeCommand("eslint.executeAutofix");
+      } else {
+        await editorConfig.update(
+          settingNames.defaultFormatter.name,
+          formatter.formatterId,
+          configTarget,
+        );
+
+        await commands.executeCommand(
+          mode === "document"
+            ? "editor.action.formatDocument"
+            : "editor.action.formatSelection",
+        );
+      }
 
       logger.appendLine(`Finished ${formatter.formatterId}`);
     }

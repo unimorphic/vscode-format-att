@@ -36,8 +36,6 @@ ESLint & Prettier
 ]
 ```
 
-\*note the [ESLint limitation](#eslint-limitation) below
-
 TypeScript Specific
 
 ```json
@@ -59,12 +57,6 @@ Multi Language
 ```
 
 \*note this is only required for multiple languages in a single file
-
-#### ESLint Limitation
-
-The ESLint VS Code formatter currently has inconsistent behavior when used with this document formatter. This is due to the ESLint extension updating it's cache when the VS Code config is modified, which this formatter relies on to switch the current formatter.
-
-Workaround: TODO
 
 ## Thanks
 
