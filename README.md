@@ -1,28 +1,77 @@
-# vscode-format-att
+# VS Code - Format All The Things
 
-https://stackoverflow.com/questions/57616665/how-can-i-configure-multiple-formatters-to-run-in-a-sequence-on-save-in-vscode
+VS Code extension which provides multiple formatting features
+
+## Install
+
+[VS Code Extension Marketplace](https://marketplace.visualstudio.com/items?itemName=vscode-format-att)
 
 ## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+### Document Formatter
 
-For example if there is an image subfolder under your extension project workspace:
+Document formatter which runs multiple formatters in sequence configured via the `vscode-format-att.formatters` setting.
 
-\!\[feature X\]\(images/feature-x.png\)
+### Usage
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+1. Configure the `vscode-format-att.formatters` setting in the VS Code settings (see below)
+1. Right click in a document and select `Format Document With...` or `Format Selection With...`
+1. Either select the `Format ATT` formatter to run the formatter or `Configure Default Formatter...` and then `Format ATT` to set it as the default formatter
 
-## Extension Settings
+#### Formatters Setting
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+VS Code setting `vscode-format-att.formatters`. Accepts a list of formatter ids or objects in the form `{ "formatterId": string, "languageId": string }` when there are multiple languages in a single file.
 
-For example:
+Formatter ids can be found via the `editor.defaultFormatter` setting.
+Language ids can be found via the New Text File command and clicking the "Select a language" link.
 
-This extension contributes the following settings:
+##### Examples
 
-- `myExtension.enable`: Enable/disable this extension.
-- `myExtension.thing`: Set to `blah` to do something.
+ESLint & Prettier
 
-## Known Issues
+```json
+"vscode-format-att.formatters": [
+  "dbaeumer.vscode-eslint",
+  "esbenp.prettier-vscode"
+]
+```
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+\*note the [ESLint limitation](#eslint-limitation) below
+
+TypeScript Specific
+
+```json
+"[typescript]": {
+  "vscode-format-att.formatters": [
+    "vscode.typescript-language-features",
+    "esbenp.prettier-vscode"
+  ]
+}
+```
+
+Multi Language
+
+```json
+"vscode-format-att.formatters": [
+  { "formatterId": "vscode.typescript-language-features", "languageId": "typescript" },
+  { "formatterId": "vscode.html-language-features", "languageId": "html" }
+]
+```
+
+\*note this is only required for multiple languages in a single file
+
+#### ESLint Limitation
+
+The ESLint VS Code formatter currently has inconsistent behavior when used with this document formatter. This is due to the ESLint extension updating it's cache when the VS Code config is modified, which this formatter relies on to switch the current formatter.
+
+Workaround: TODO
+
+## Thanks
+
+Thanks to the following extensions that were used as inspiration
+
+- https://github.com/jota0222/MultiFormatterVSCode
+
+## License
+
+MIT

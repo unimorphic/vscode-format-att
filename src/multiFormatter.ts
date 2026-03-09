@@ -16,7 +16,7 @@ import {
 } from "vscode";
 
 interface FormatterConfig {
-  id: string;
+  formatterId: string;
   languageId?: string;
 }
 
@@ -61,18 +61,18 @@ async function validateFormatters(
     errorMessage = "No formatters are configured";
   } else {
     for (const formatter of formatters) {
-      if (!formatter.id) {
+      if (!formatter.formatterId) {
         errorMessage = `Formatter '${JSON.stringify(formatter)}' is missing a id`;
         break;
       }
 
-      if (formatter.id === context.extension.id) {
-        errorMessage = `Formatter '${formatter.id}' is not valid as it is the current extension`;
+      if (formatter.formatterId === context.extension.id) {
+        errorMessage = `Formatter '${formatter.formatterId}' is not valid as it is the current extension`;
         break;
       }
 
-      if (!extensions.getExtension(formatter.id)) {
-        errorMessage = `Formatter '${formatter.id}' was not found`;
+      if (!extensions.getExtension(formatter.formatterId)) {
+        errorMessage = `Formatter '${formatter.formatterId}' was not found`;
         break;
       }
     }
@@ -103,7 +103,7 @@ async function runFormatters(
     settingNames.defaultFormatter.section,
     document,
   );
-  const defaultFormatter = editorConfig.get<string | null>(
+  const previousDefaultFormatter = editorConfig.get<string | null>(
     settingNames.defaultFormatter.name,
   );
   const configTarget = getConfigTarget(
@@ -114,11 +114,11 @@ async function runFormatters(
 
   try {
     for (const formatter of formatters) {
-      logger.appendLine(`Starting ${formatter.id}`);
+      logger.appendLine(`Starting ${formatter.formatterId}`);
 
       await editorConfig.update(
         settingNames.defaultFormatter.name,
-        formatter.id,
+        formatter.formatterId,
         configTarget,
       );
 
@@ -132,12 +132,12 @@ async function runFormatters(
           : "editor.action.formatSelection",
       );
 
-      logger.appendLine(`Finished ${formatter.id}`);
+      logger.appendLine(`Finished ${formatter.formatterId}`);
     }
   } finally {
     await editorConfig.update(
       settingNames.defaultFormatter.name,
-      defaultFormatter,
+      previousDefaultFormatter,
       configTarget,
     );
 
@@ -147,7 +147,7 @@ async function runFormatters(
   }
 }
 
-export function registerFormatter(
+export function registerMultiFormatter(
   context: ExtensionContext,
   logger: OutputChannel,
 ) {
@@ -167,9 +167,9 @@ export function registerFormatter(
       );
       const formatters = rawFormatters.map((f) =>
         typeof f === "string"
-          ? { id: f.toLowerCase().trim() }
+          ? { formatterId: f.toLowerCase().trim() }
           : {
-              id: f.id?.toLowerCase().trim(),
+              formatterId: f.formatterId?.toLowerCase().trim(),
               languageId: f.languageId?.toLowerCase().trim(),
             },
       );

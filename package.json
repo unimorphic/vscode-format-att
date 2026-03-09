@@ -1,12 +1,22 @@
 {
   "name": "vscode-format-att",
-  "displayName": "vscode-format-att",
-  "description": "TODO",
+  "displayName": "Format ATT",
+  "description": "VS Code extension which provides multiple formatting features",
   "publisher": "unimorphic",
+  "license": "MIT",
   "version": "0.0.1",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#121212",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/unimorphic/vscode-format-att",
   "repository": {
     "type": "git",
     "url": "https://github.com/unimorphic/vscode-format-att.git"
+  },
+  "bugs": {
+    "url": "https://github.com/unimorphic/vscode-format-att/issues"
   },
   "engines": {
     "vscode": "^1.109.0"
@@ -16,8 +26,7 @@
   ],
   "keywords": [
     "format",
-    "formatter",
-    "vscode"
+    "formatter"
   ],
   "activationEvents": [
     "onLanguage"
@@ -33,7 +42,7 @@
           "items": {
             "additionalProperties": false,
             "properties": {
-              "id": {
+              "formatterId": {
                 "type": "string"
               },
               "languageId": {
@@ -53,7 +62,7 @@
     }
   },
   "scripts": {
-    "compile": "tsc -p ./",
+    "compile": "(if exist out rmdir out /q /s) && tsc -p ./",
     "format": "prettier --write .",
     "lint": "eslint src",
     "package": "vsce package",
