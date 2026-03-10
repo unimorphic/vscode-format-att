@@ -1,5 +1,5 @@
 {
-  "name": "vscode-format-att",
+  "name": "format-att",
   "displayName": "Format ATT",
   "description": "VS Code extension which provides multiple formatting features",
   "publisher": "unimorphic",
@@ -35,7 +35,7 @@
   "contributes": {
     "commands": [
       {
-        "command": "vscode-format-att.format",
+        "command": "format-att.format",
         "title": "Format Document or Selection",
         "enablement": "editorHasDocumentFormattingProvider && editorTextFocus && !editorReadonly"
       }
@@ -44,7 +44,7 @@
       "title": "Format ATT",
       "type": "object",
       "properties": {
-        "vscode-format-att.formatters": {
+        "format-att.formatters": {
           "default": [],
           "items": {
             "additionalProperties": false,
@@ -73,7 +73,8 @@
     "format": "prettier --write .",
     "lint": "eslint src",
     "package": "vsce package",
-    "vscode:prepublish": "npm run compile",
+    "publish": "vsce publish",
+    "vscode:prepublish": "node scripts/preparePackage.cjs && npm run compile",
     "watch": "tsc -watch -p ./"
   },
   "devDependencies": {

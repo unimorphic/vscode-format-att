@@ -46,21 +46,18 @@ async function validateCommandParam(arg: unknown) {
 }
 
 export function registerFormatCommand(logger: OutputChannel) {
-  return commands.registerCommand(
-    "vscode-format-att.format",
-    async (arg: unknown) => {
-      const param = await validateCommandParam(arg);
+  return commands.registerCommand("format-att.format", async (arg: unknown) => {
+    const param = await validateCommandParam(arg);
 
-      if (!param || !window.activeTextEditor) {
-        return;
-      }
+    if (!param || !window.activeTextEditor) {
+      return;
+    }
 
-      await runFormatters(
-        [{ formatterId: param.formatterId }],
-        window.activeTextEditor.document,
-        param.mode ?? "document",
-        logger,
-      );
-    },
-  );
+    await runFormatters(
+      [{ formatterId: param.formatterId }],
+      window.activeTextEditor.document,
+      param.mode ?? "document",
+      logger,
+    );
+  });
 }

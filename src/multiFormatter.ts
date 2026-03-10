@@ -15,7 +15,7 @@ import {
 import { FormatterConfig, runFormatters } from "./shared/runFormatters";
 
 const settingNames = {
-  formatters: { section: "vscode-format-att", name: "formatters" },
+  formatters: { section: "format-att", name: "formatters" },
 };
 
 async function validateFormatters(

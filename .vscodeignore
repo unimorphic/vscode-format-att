@@ -1,4 +1,6 @@
+.github/**
 .vscode/**
+scripts/**
 src/**
 .gitignore
 .prettierignore
