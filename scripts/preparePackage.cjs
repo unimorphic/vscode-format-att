@@ -9,3 +9,5 @@ readmeFileContent = readmeFileContent.substring(
 );
 
 fs.writeFileSync(__dirname + "/../README.md", readmeFileContent, "utf-8");
+
+fs.rmSync(__dirname + "/../out", { recursive: true, force: true });

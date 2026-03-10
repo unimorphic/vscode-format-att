@@ -69,7 +69,7 @@
     }
   },
   "scripts": {
-    "compile": "(if exist out rmdir out /q /s) && tsc -p ./",
+    "compile": "tsc -p ./",
     "format": "prettier --write .",
     "lint": "eslint src",
     "package": "vsce package",
