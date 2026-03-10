@@ -4,7 +4,7 @@ VS Code extension which provides multiple formatting features
 
 ## Install
 
-[VS Code Extension Marketplace](https://marketplace.visualstudio.com/items?itemName=vscode-format-att)
+[VS Code Extension Marketplace](https://marketplace.visualstudio.com/items?itemName=unimorphic.format-att)
 
 ## Features
 
