@@ -74,13 +74,17 @@ export async function runFormatters(
         await languages.setTextDocumentLanguage(document, formatter.languageId);
       }
 
-      // Don't update the config right before running ESLint since the ESLint extension
-      // updates it's cache whenever the config is modified
+      // Run the ESLint command directly to avoid updating the config since the
+      // ESLint extension updates it's cache whenever the config is modified
       if (
         formatter.formatterId === "dbaeumer.vscode-eslint" &&
         mode === "document"
       ) {
-        await commands.executeCommand("eslint.executeAutofix");
+        // https://github.com/microsoft/vscode-eslint/blob/8421c5d781318975210ed29dacd8b5716663cbf2/client/src/client.ts#L366
+        await commands.executeCommand("eslint.applyAllFixes", {
+          uri: document.uri.toString(),
+          version: document.version,
+        });
       } else {
         await editorConfig.update(
           settingNames.defaultFormatter.name,
