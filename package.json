@@ -4,7 +4,7 @@
   "description": "VS Code extension which provides multiple formatting features",
   "publisher": "unimorphic",
   "license": "MIT",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "icon": "images/icon.png",
   "galleryBanner": {
     "color": "#121212",
@@ -19,7 +19,7 @@
     "url": "https://github.com/unimorphic/vscode-format-att/issues"
   },
   "engines": {
-    "vscode": "^1.109.0"
+    "vscode": "^1.146.0"
   },
   "categories": [
     "Formatters"
@@ -74,16 +74,16 @@
     "lint": "eslint src",
     "package": "vsce package",
     "publish": "vsce publish",
-    "vscode:prepublish": "node scripts/preparePackage.cjs && npm run compile",
+    "vscode:prepublish": "node scripts/preparePackage.cjs && pnpm run compile",
     "watch": "tsc -watch -p ./"
   },
   "devDependencies": {
-    "@types/node": "25.x",
-    "@types/vscode": "1.109.0",
-    "@vscode/vsce": "3.7.1",
-    "eslint": "10.0.3",
-    "prettier": "3.8.1",
-    "typescript": "5.9.3",
-    "typescript-eslint": "8.56.1"
+    "@types/node": "26.x",
+    "@types/vscode": "1.146.0",
+    "@vscode/vsce": "4.1.1",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
   }
 }
