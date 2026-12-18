@@ -73,7 +73,7 @@
     "format": "prettier --write .",
     "lint": "eslint src",
     "package": "vsce package",
-    "publish": "vsce publish",
+    "publish": "vsce publish --oidc",
     "vscode:prepublish": "node scripts/preparePackage.cjs && pnpm run compile",
     "watch": "tsc -watch -p ./"
   },
